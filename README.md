@@ -45,7 +45,6 @@ Production-ready Prometheus MCP (Model Context Protocol) server deployed as AWS 
                                                 │                                 │
                                                 │  • Metrics Storage              │
                                                 │  • PromQL Query Engine          │
-                                                │  • 748+ Available Metrics       │
                                                 │  • Workspace ARN Required       │
                                                 └─────────────────────────────────┘
 
@@ -95,6 +94,8 @@ Deployment Order:
 
 ## 🚀 **Quick Deploy**
 
+### Option 1: Local Deployment (with AWS Profile)
+
 ```bash
 # 1. Install dependencies
 npm install
@@ -116,6 +117,32 @@ curl $(jq -r '.endpoint' mcp-server-config.json | sed 's/mcp$/health/')
 
 # 7. Test MCP endpoint (optional - requires authentication)
 python3 test_lambda_mcp_endpoint.py
+```
+
+### Option 2: AWS CloudShell Deployment (No Profile Needed)
+
+```bash
+# 1. Open AWS CloudShell from AWS Console
+
+# 2. Clone/upload project to CloudShell
+# (Upload via Actions > Upload file or use git clone)
+
+# 3. Install dependencies
+npm install
+
+# 4. Bootstrap CDK (first time only)
+cdk bootstrap
+
+# 5. Deploy all stacks
+cdk deploy --app 'npx ts-node bin/lambda-app.ts' --all
+
+# 6. Update config with client secret (CloudShell version)
+./update-mcp-config-cloudshell.sh
+
+# 7. Test deployment
+curl $(jq -r '.endpoint' mcp-server-config.json | sed 's/mcp$/health/')
+
+# 8. Download mcp-server-config.json via Actions > Download file
 ```
 
 **Note**: The Lambda function now uses `lambda_function_v2.handler` with the official MCP SDK.
